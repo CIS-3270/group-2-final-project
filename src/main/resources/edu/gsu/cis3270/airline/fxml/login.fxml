@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.gsu.cis3270.airline.ui.LoginController"
+      alignment="CENTER"
+      spacing="18"
+      prefWidth="600"
+      prefHeight="450"
+      style="-fx-background-color: #0F172A;">
+
+    <Label text="Airline Reservation System"
+           style="-fx-font-size: 26px; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+    <Label text="Sign in to your account"
+           style="-fx-font-size: 15px; -fx-text-fill: #94A3B8;"/>
+
+    <TextField fx:id="usernameField"
+               promptText="Username"
+               maxWidth="280"
+               prefHeight="40"/>
+
+    <PasswordField fx:id="passwordField"
+                   promptText="Password"
+                   maxWidth="280"
+                   prefHeight="40"
+                   onAction="#onLoginClick"/>
+
+    <Button text="Login"
+            onAction="#onLoginClick"
+            prefWidth="280"
+            prefHeight="40"
+            style="-fx-background-color: #0284C7; -fx-text-fill: white; -fx-font-size: 15px;"/>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           maxWidth="300"
+           style="-fx-text-fill: #F87171; -fx-font-size: 13px;"/>
+
+</VBox>
