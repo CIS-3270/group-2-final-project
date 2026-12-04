@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.gsu.cis3270.airline.ui.MenuController"
+      alignment="CENTER"
+      spacing="18"
+      prefWidth="600"
+      prefHeight="400"
+      style="-fx-background-color: #0f172a;">
+
+    <padding>
+        <Insets top="30" bottom="30" left="30" right="30"/>
+    </padding>
+
+    <Label text="Airline Reservation System"
+           style="-fx-font-size: 28px;
+                  -fx-font-weight: bold;
+                  -fx-text-fill: white;"/>
+
+    <Label text="Main Menu"
+           style="-fx-font-size: 18px;
+                  -fx-text-fill: #94a3b8;"/>
+
+    <Button text="Login"
+            onAction="#onLoginClick"
+            prefWidth="220"
+            prefHeight="40"
+            style="-fx-background-color: #2563eb;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Button text="Register"
+            onAction="#onRegisterClick"
+            prefWidth="220"
+            prefHeight="40"
+            style="-fx-background-color: #16a34a;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Button text="Exit"
+            onAction="#onExitClick"
+            prefWidth="220"
+            prefHeight="40"
+            style="-fx-background-color: #475569;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           style="-fx-text-fill: #fbbf24;"/>
+
+</VBox>
