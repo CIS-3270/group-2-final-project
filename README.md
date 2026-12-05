@@ -9,7 +9,7 @@ The Airline Reservation System is a Java-based desktop application developed for
 | Member | Responsibility |
 |--------|----------------|
 | Justin Okoronta | Accounts, authentication, session management and navigation |
-| Member 2 | Flight models, search functionality and search GUI |
+| Natasha Narine | Flight models, search functionality and search GUI |
 | Jean-Marc McLeish| Reservations, booking restrictions and cancellation |
 | Member 4 | Administrator functionality |
 
