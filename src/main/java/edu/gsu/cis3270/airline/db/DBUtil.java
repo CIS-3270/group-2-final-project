@@ -1,6 +1,8 @@
 package edu.gsu.cis3270.airline.db;
 
 import edu.gsu.cis3270.airline.common.VO;
+import edu.gsu.cis3270.airline.common.RegistrationVO;
+
 import java.sql.*;
 
 public class DBUtil {
@@ -9,15 +11,20 @@ public class DBUtil {
     private static final String USER = System.getenv("DB_USER");
     private static final String PASSWORD = System.getenv("DB_PASSWORD");
 
+    // Establishes a connection to the MySQL database
     public static Connection getConnection() throws SQLException {
+
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    public static boolean authenticateUser(VO vo) throws SQLException {
+    // Verifies the user's login credentials
+    public static boolean authenticateUser(VO vo)
+            throws SQLException {
 
         try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     SQL.SELECT_USER_BY_CREDENTIALS)) {
+             PreparedStatement statement =
+                     connection.prepareStatement(
+                             SQL.SELECT_USER_BY_CREDENTIALS)) {
 
             statement.setString(1, vo.getUsername());
             statement.setString(2, vo.getPassword());
@@ -25,12 +32,88 @@ public class DBUtil {
             try (ResultSet result = statement.executeQuery()) {
 
                 if (result.next()) {
-                    vo.setFirstName(result.getString("first_name"));
-                    vo.setRole(result.getString("role"));
+
+                    vo.setFirstName(
+                            result.getString("first_name"));
+
+                    vo.setRole(
+                            result.getString("role"));
+
                     return true;
                 }
 
                 return false;
+            }
+        }
+    }
+
+    // Registers a new customer in both database tables
+    public static void registerUser(RegistrationVO vo)
+            throws SQLException {
+
+        try (Connection connection = getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                int credentialId;
+
+                // Insert the customer's login credentials
+                try (PreparedStatement statement =
+                             connection.prepareStatement(
+                                     SQL.INSERT_CREDENTIALS,
+                                     Statement.RETURN_GENERATED_KEYS)) {
+
+                    statement.setString(1, vo.getUsername());
+                    statement.setString(2, vo.getPassword());
+
+                    statement.executeUpdate();
+
+                    // Retrieve the generated credential ID
+                    try (ResultSet keys =
+                                 statement.getGeneratedKeys()) {
+
+                        if (keys.next()) {
+
+                            credentialId = keys.getInt(1);
+
+                        } else {
+
+                            throw new SQLException(
+                                    "Unable to retrieve credential ID.");
+                        }
+                    }
+                }
+
+                // Insert the customer's personal information
+                try (PreparedStatement statement =
+                             connection.prepareStatement(
+                                     SQL.INSERT_USER)) {
+
+                    statement.setInt(1, credentialId);
+                    statement.setString(2, vo.getFirstName());
+                    statement.setString(3, vo.getLastName());
+                    statement.setString(4, vo.getAddress());
+                    statement.setString(5, vo.getZip());
+                    statement.setString(6, vo.getState());
+                    statement.setString(7, vo.getEmail());
+                    statement.setString(8, vo.getSsn());
+                    statement.setString(9, vo.getSecurityQuestion());
+                    statement.setString(10, vo.getSecurityAnswer());
+
+                    statement.executeUpdate();
+                }
+
+                // Save both records
+                connection.commit();
+
+            } catch (SQLException e) {
+
+                // Undo changes if registration fails
+                connection.rollback();
+
+                throw e;
             }
         }
     }

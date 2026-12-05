@@ -9,7 +9,7 @@ public class MenuController {
     @FXML
     private Label messageLabel;
 
-    // Opens the existing login screen
+    // Opens the login screen
     @FXML
     private void onLoginClick() {
 
@@ -21,11 +21,16 @@ public class MenuController {
         }
     }
 
-    // Registration will be connected when it is implemented
+    // Opens the customer registration screen
     @FXML
     private void onRegisterClick() {
 
-        messageLabel.setText("Registration is not available yet.");
+        try {
+            SceneManager.switchScene("register.fxml");
+
+        } catch (Exception e) {
+            messageLabel.setText("Unable to open registration screen.");
+        }
     }
 
     // Closes the application
