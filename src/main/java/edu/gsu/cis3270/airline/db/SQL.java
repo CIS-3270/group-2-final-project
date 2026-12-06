@@ -46,4 +46,56 @@ public class SQL {
                     "AND (? IS NULL OR DATE(departure_time) = ?) " +
                     "AND (? IS NULL OR TIME(departure_time) >= ?) " +
                     "ORDER BY departure_time";
+
+    // Locks the user's record during booking
+    public static final String LOCK_USER =
+            "SELECT user_id FROM users " +
+            "WHERE user_id = ? FOR UPDATE";
+
+    // Retrieves and locks the requested flight
+    public static final String SELECT_FLIGHT_FOR_BOOKING =
+            "SELECT flight_id, departure_time, " +
+            "arrival_time, capacity " +
+            "FROM flights " +
+            "WHERE flight_id = ? FOR UPDATE";
+
+    // Checks whether a customer already booked this flight
+    public static final String CHECK_DUPLICATE_BOOKING =
+            "SELECT reservation_id FROM reservations " +
+            "WHERE user_id = ? AND flight_id = ?";
+
+    // Checks whether the customer has overlapping flights
+    public static final String CHECK_FLIGHT_CONFLICT =
+            "SELECT r.reservation_id " +
+            "FROM reservations r " +
+            "JOIN flights f ON r.flight_id = f.flight_id " +
+            "WHERE r.user_id = ? " +
+            "AND f.departure_time < ? " +
+            "AND f.arrival_time > ?";
+
+    // Counts the number of reservations for a flight
+    public static final String COUNT_PASSENGERS =
+            "SELECT COUNT(*) AS passenger_count " +
+            "FROM reservations WHERE flight_id = ?";
+
+    // Creates a new reservation
+    public static final String INSERT_RESERVATION =
+            "INSERT INTO reservations (user_id, flight_id) " +
+            "VALUES (?, ?)";
+
+    // Retrieves reservations belonging to one user
+    public static final String SELECT_RESERVATIONS =
+            "SELECT r.reservation_id, r.user_id, " +
+            "r.booking_date, f.flight_id, f.flight_number, " +
+            "f.from_city, f.to_city, f.departure_time, " +
+            "f.arrival_time, f.capacity, f.price " +
+            "FROM reservations r " +
+            "JOIN flights f ON r.flight_id = f.flight_id " +
+            "WHERE r.user_id = ? " +
+            "ORDER BY f.departure_time";
+
+    // Deletes a reservation belonging to the logged-in user
+    public static final String DELETE_RESERVATION =
+            "DELETE FROM reservations " +
+            "WHERE reservation_id = ? AND user_id = ?";
 }

@@ -3,6 +3,7 @@ package edu.gsu.cis3270.airline.bizlogic;
 import edu.gsu.cis3270.airline.common.*;
 import edu.gsu.cis3270.airline.db.DBUtil;
 import edu.gsu.cis3270.airline.db.FlightDB;
+import edu.gsu.cis3270.airline.db.ReservationDB;
 
 import java.sql.SQLException;
 
@@ -44,6 +45,21 @@ public class BizLogic implements Processable {
         } else if (Actions.ACTION_SEARCH_FLIGHTS.equals(vo.getAction())) {
 
             searchFlights((FlightSearchVO) vo);
+
+        } else if (
+                Actions.ACTION_BOOK_FLIGHT.equals(vo.getAction())) {
+
+            bookFlight((ReservationVO) vo);
+
+        } else if (
+                Actions.ACTION_VIEW_RESERVATIONS.equals(vo.getAction())) {
+
+            viewReservations((ReservationVO) vo);
+
+        } else if (
+                Actions.ACTION_CANCEL_RESERVATION.equals(vo.getAction())) {
+
+            cancelReservation((ReservationVO) vo);
 
         } else {
 
@@ -193,5 +209,99 @@ public class BizLogic implements Processable {
                     vo.getFlights().size()
                             + " flight(s) found.");
         }
+    }
+
+    // Validates and creates a flight reservation
+    private void bookFlight(ReservationVO vo)
+            throws Exception {
+
+        if (!Session.isLoggedIn()) {
+
+            throw new Exception(
+                    "Please log in first.");
+        }
+
+        if (vo.getFlightId() <= 0) {
+
+            throw new Exception(
+                    "Please select a valid flight.");
+        }
+
+        int userId =
+                Session.getCurrentUser().getUserId();
+
+        ReservationDB.bookFlight(
+                userId, vo.getFlightId());
+
+        vo.setOperationResult(true);
+
+        vo.setResponseMessage(
+                "Flight booked successfully!");
+    }
+
+    // Retrieves reservations belonging to the current user
+    private void viewReservations(ReservationVO vo)
+            throws Exception {
+
+        if (!Session.isLoggedIn()) {
+
+            throw new Exception(
+                    "Please log in first.");
+        }
+
+        int userId =
+                Session.getCurrentUser().getUserId();
+
+        vo.setReservations(
+                ReservationDB.getReservations(userId));
+
+        vo.setOperationResult(true);
+
+        if (vo.getReservations().isEmpty()) {
+
+            vo.setResponseMessage(
+                    "You have no reservations.");
+
+        } else {
+
+            vo.setResponseMessage(
+                    vo.getReservations().size()
+                            + " reservation(s) found.");
+        }
+    }
+
+    // Cancels a reservation belonging to the current user
+    private void cancelReservation(ReservationVO vo)
+            throws Exception {
+
+        if (!Session.isLoggedIn()) {
+
+            throw new Exception(
+                    "Please log in first.");
+        }
+
+        if (vo.getReservationId() <= 0) {
+
+            throw new Exception(
+                    "Please select a valid reservation.");
+        }
+
+        int userId =
+                Session.getCurrentUser().getUserId();
+
+        boolean cancelled =
+                ReservationDB.cancelReservation(
+                        vo.getReservationId(), userId);
+
+        if (!cancelled) {
+
+            throw new Exception(
+                    "Reservation not found or access denied.");
+        }
+
+        vo.setOperationResult(true);
+
+        vo.setResponseMessage(
+                "Reservation cancelled successfully!");
     }
 }
