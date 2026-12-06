@@ -2,6 +2,7 @@ package edu.gsu.cis3270.airline.db;
 
 import edu.gsu.cis3270.airline.common.VO;
 import edu.gsu.cis3270.airline.common.RegistrationVO;
+import edu.gsu.cis3270.airline.common.RecoveryVO;
 
 import java.sql.*;
 
@@ -115,6 +116,48 @@ public class DBUtil {
 
                 throw e;
             }
+        }
+    }
+
+    // Retrieves the security question for a username
+    public static String getSecurityQuestion(String username)
+            throws SQLException {
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(
+                             SQL.SELECT_SECURITY_QUESTION)) {
+
+            statement.setString(1, username);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+
+                    return result.getString("security_question");
+                }
+
+                return null;
+            }
+        }
+    }
+
+    // Resets the password if the security answer is correct
+    public static boolean resetPassword(RecoveryVO vo)
+            throws SQLException {
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(
+                             SQL.RESET_PASSWORD)) {
+
+            statement.setString(1, vo.getPassword());
+            statement.setString(2, vo.getUsername());
+            statement.setString(3, vo.getSecurityAnswer());
+
+            int rowsUpdated = statement.executeUpdate();
+
+            return rowsUpdated > 0;
         }
     }
 }

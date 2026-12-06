@@ -32,6 +32,14 @@ public class BizLogic implements Processable {
 
             register((RegistrationVO) vo);
 
+        } else if (Actions.ACTION_GET_QUESTION.equals(vo.getAction())) {
+
+            getSecurityQuestion((RecoveryVO) vo);
+
+        } else if (Actions.ACTION_RESET_PASSWORD.equals(vo.getAction())) {
+
+            resetPassword((RecoveryVO) vo);
+
         } else {
 
             throw new Exception("Unsupported action.");
@@ -43,7 +51,6 @@ public class BizLogic implements Processable {
     // Validates and registers a new customer
     private void register(RegistrationVO vo) throws Exception {
 
-        // Checks whether all required fields are completed
         if (vo.getFirstName().isBlank() ||
                 vo.getLastName().isBlank() ||
                 vo.getAddress().isBlank() ||
@@ -59,28 +66,24 @@ public class BizLogic implements Processable {
             throw new Exception("Please complete all fields.");
         }
 
-        // Validates password length
         if (vo.getPassword().length() < 6) {
 
             throw new Exception(
                     "Password must contain at least 6 characters.");
         }
 
-        // Validates email address
         if (!vo.getEmail().contains("@")) {
 
             throw new Exception(
                     "Please enter a valid email address.");
         }
 
-        // Validates ZIP code
         if (!vo.getZip().matches("[0-9]{5}")) {
 
             throw new Exception(
                     "ZIP code must contain 5 digits.");
         }
 
-        // Validates Social Security number
         if (!vo.getSsn().matches("[0-9]{9}")) {
 
             throw new Exception(
@@ -93,7 +96,6 @@ public class BizLogic implements Processable {
 
         } catch (SQLException e) {
 
-            // MySQL error code for a duplicate entry
             if (e.getErrorCode() == 1062) {
 
                 throw new Exception(
@@ -106,5 +108,59 @@ public class BizLogic implements Processable {
         vo.setOperationResult(true);
         vo.setResponseMessage(
                 "Registration successful! You can now log in.");
+    }
+
+    // Retrieves the security question for a username
+    private void getSecurityQuestion(RecoveryVO vo)
+            throws Exception {
+
+        if (vo.getUsername().isBlank()) {
+
+            throw new Exception(
+                    "Please enter your username.");
+        }
+
+        String question =
+                DBUtil.getSecurityQuestion(vo.getUsername());
+
+        if (question == null || question.isBlank()) {
+
+            throw new Exception(
+                    "No recovery question found.");
+        }
+
+        vo.setSecurityQuestion(question);
+        vo.setOperationResult(true);
+        vo.setResponseMessage(
+                "Please answer your security question.");
+    }
+
+    // Validates information before resetting the password
+    private void resetPassword(RecoveryVO vo)
+            throws Exception {
+
+        if (vo.getUsername().isBlank() ||
+                vo.getSecurityAnswer().isBlank() ||
+                vo.getPassword().isBlank()) {
+
+            throw new Exception(
+                    "Please complete all fields.");
+        }
+
+        if (vo.getPassword().length() < 6) {
+
+            throw new Exception(
+                    "Password must contain at least 6 characters.");
+        }
+
+        if (!DBUtil.resetPassword(vo)) {
+
+            throw new Exception(
+                    "Incorrect security answer or password not updated.");
+        }
+
+        vo.setOperationResult(true);
+        vo.setResponseMessage(
+                "Password successfully reset!");
     }
 }
