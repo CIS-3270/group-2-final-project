@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.gsu.cis3270.airline.ui.DashboardController"
+      alignment="CENTER"
+      spacing="18"
+      prefWidth="650"
+      prefHeight="500"
+      style="-fx-background-color: #0f172a;">
+
+    <padding>
+        <Insets top="30" bottom="30" left="35" right="35"/>
+    </padding>
+
+    <Label text="Airline Reservation System"
+           style="-fx-font-size: 26px;
+                  -fx-font-weight: bold;
+                  -fx-text-fill: white;"/>
+
+    <Label fx:id="welcomeLabel"
+           style="-fx-font-size: 22px;
+                  -fx-font-weight: bold;
+                  -fx-text-fill: white;"/>
+
+    <Label fx:id="roleLabel"
+           style="-fx-font-size: 15px;
+                  -fx-text-fill: #94a3b8;"/>
+
+    <Separator/>
+
+    <Button fx:id="searchButton"
+            text="Search Flights"
+            onAction="#onSearchClick"
+            prefWidth="250"
+            prefHeight="40"
+            style="-fx-background-color: #2563eb;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Button fx:id="reservationsButton"
+            text="My Reservations"
+            onAction="#onReservationsClick"
+            prefWidth="250"
+            prefHeight="40"
+            style="-fx-background-color: #2563eb;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Button fx:id="adminButton"
+            text="Manage Flights"
+            onAction="#onAdminClick"
+            prefWidth="250"
+            prefHeight="40"
+            style="-fx-background-color: #16a34a;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           style="-fx-text-fill: #fbbf24;"/>
+
+    <Separator/>
+
+    <Button text="Logout / Main Menu"
+            onAction="#onLogoutClick"
+            prefWidth="250"
+            prefHeight="40"
+            style="-fx-background-color: #475569;
+                   -fx-text-fill: white;
+                   -fx-font-size: 15px;"/>
+
+</VBox>

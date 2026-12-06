@@ -1,8 +1,12 @@
 package edu.gsu.cis3270.airline.ui;
 
 import edu.gsu.cis3270.airline.common.Actions;
+import edu.gsu.cis3270.airline.common.Session;
 import edu.gsu.cis3270.airline.common.VO;
 import edu.gsu.cis3270.airline.facade.Facade;
+import edu.gsu.cis3270.airline.model.User;
+import edu.gsu.cis3270.airline.model.Customer;
+import edu.gsu.cis3270.airline.model.Admin;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -22,6 +26,8 @@ public class LoginController {
     @FXML
     private void onLoginClick() {
 
+        Session.logout();
+
         VO vo = new VO();
 
         vo.setAction(Actions.ACTION_LOGIN);
@@ -32,14 +38,44 @@ public class LoginController {
 
         if (result.isOperationResult()) {
 
+            User user;
+
+            // Creates an object based on the user's account role
+            if ("ADMIN".equals(result.getRole())) {
+
+                user = new Admin(
+                        result.getUserId(),
+                        vo.getUsername(),
+                        result.getFirstName());
+
+            } else if ("CUSTOMER".equals(result.getRole())) {
+
+                user = new Customer(
+                        result.getUserId(),
+                        vo.getUsername(),
+                        result.getFirstName());
+
+            } else {
+
+                messageLabel.setText("Invalid account role.");
+                return;
+            }
+
+            // Stores the authenticated user in the session
+            Session.setCurrentUser(user);
+
+            passwordField.clear();
+
             try {
 
-                SceneManager.switchScene("success.fxml");
+                SceneManager.switchScene("dashboard.fxml");
 
             } catch (Exception e) {
 
+                Session.logout();
+
                 messageLabel.setText(
-                        "Unable to open the next screen.");
+                        "Unable to open the dashboard.");
 
                 e.printStackTrace();
             }

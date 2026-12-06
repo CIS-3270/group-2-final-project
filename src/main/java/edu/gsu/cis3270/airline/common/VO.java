@@ -2,6 +2,7 @@ package edu.gsu.cis3270.airline.common;
 
 public class VO {
 
+    private int userId;
     private String action;
     private String username;
     private String password;
@@ -9,6 +10,14 @@ public class VO {
     private String role;
     private boolean operationResult;
     private String responseMessage;
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
 
     public String getAction() {
         return action;

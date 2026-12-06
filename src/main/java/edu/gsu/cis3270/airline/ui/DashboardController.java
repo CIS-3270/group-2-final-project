@@ -1,0 +1,121 @@
+package edu.gsu.cis3270.airline.ui;
+
+import edu.gsu.cis3270.airline.common.Session;
+import edu.gsu.cis3270.airline.model.User;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+
+public class DashboardController {
+
+    @FXML
+    private Label welcomeLabel;
+
+    @FXML
+    private Label roleLabel;
+
+    @FXML
+    private Label messageLabel;
+
+    @FXML
+    private Button adminButton;
+
+    @FXML
+    private Button searchButton;
+
+    @FXML
+    private Button reservationsButton;
+
+    // Displays information about the currently logged-in user
+    @FXML
+    private void initialize() {
+
+        User user = Session.getCurrentUser();
+
+        if (user == null) {
+
+            welcomeLabel.setText("Please log in.");
+
+            searchButton.setDisable(true);
+            reservationsButton.setDisable(true);
+
+            adminButton.setVisible(false);
+            adminButton.setManaged(false);
+
+            return;
+        }
+
+        welcomeLabel.setText(
+                "Welcome, " + user.getFirstName() + "!");
+
+        roleLabel.setText(
+                "Account Type: " + user.getRole());
+
+        // Only administrators can see the Manage Flights button
+        adminButton.setVisible(Session.isAdmin());
+        adminButton.setManaged(Session.isAdmin());
+    }
+
+    // Flight search will be integrated by Member 2
+    @FXML
+    private void onSearchClick() {
+
+        if (!Session.isLoggedIn()) {
+
+            messageLabel.setText("Please log in first.");
+            return;
+        }
+
+        messageLabel.setText(
+                "Flight search is coming soon.");
+    }
+
+    // Reservation management will be integrated by Member 3
+    @FXML
+    private void onReservationsClick() {
+
+        if (!Session.isLoggedIn()) {
+
+            messageLabel.setText("Please log in first.");
+            return;
+        }
+
+        messageLabel.setText(
+                "Reservation management is coming soon.");
+    }
+
+    // Administrator functionality will be integrated by Member 4
+    @FXML
+    private void onAdminClick() {
+
+        if (!Session.isAdmin()) {
+
+            messageLabel.setText("Access denied.");
+            return;
+        }
+
+        messageLabel.setText(
+                "Flight management is coming soon.");
+    }
+
+    // Ends the session and returns to the main menu
+    @FXML
+    private void onLogoutClick() {
+
+        Session.logout();
+
+        try {
+
+            SceneManager.switchScene("menu.fxml");
+
+        } catch (Exception e) {
+
+            searchButton.setDisable(true);
+            reservationsButton.setDisable(true);
+            adminButton.setDisable(true);
+
+            messageLabel.setText(
+                    "Unable to return to main menu.");
+        }
+    }
+}

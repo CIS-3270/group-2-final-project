@@ -34,6 +34,9 @@ public class DBUtil {
 
                 if (result.next()) {
 
+                    vo.setUserId(
+                            result.getInt("user_id"));
+
                     vo.setFirstName(
                             result.getString("first_name"));
 
