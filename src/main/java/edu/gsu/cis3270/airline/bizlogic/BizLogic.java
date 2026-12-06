@@ -2,6 +2,7 @@ package edu.gsu.cis3270.airline.bizlogic;
 
 import edu.gsu.cis3270.airline.common.*;
 import edu.gsu.cis3270.airline.db.DBUtil;
+import edu.gsu.cis3270.airline.db.FlightDB;
 
 import java.sql.SQLException;
 
@@ -39,6 +40,10 @@ public class BizLogic implements Processable {
         } else if (Actions.ACTION_RESET_PASSWORD.equals(vo.getAction())) {
 
             resetPassword((RecoveryVO) vo);
+
+        } else if (Actions.ACTION_SEARCH_FLIGHTS.equals(vo.getAction())) {
+
+            searchFlights((FlightSearchVO) vo);
 
         } else {
 
@@ -162,5 +167,31 @@ public class BizLogic implements Processable {
         vo.setOperationResult(true);
         vo.setResponseMessage(
                 "Password successfully reset!");
+    }
+
+    // Searches for flights using the provided criteria
+    private void searchFlights(FlightSearchVO vo)
+            throws Exception {
+
+        if (!Session.isLoggedIn()) {
+
+            throw new Exception("Please log in first.");
+        }
+
+        vo.setFlights(FlightDB.searchFlights(vo));
+
+        vo.setOperationResult(true);
+
+        if (vo.getFlights().isEmpty()) {
+
+            vo.setResponseMessage(
+                    "No matching flights found.");
+
+        } else {
+
+            vo.setResponseMessage(
+                    vo.getFlights().size()
+                            + " flight(s) found.");
+        }
     }
 }

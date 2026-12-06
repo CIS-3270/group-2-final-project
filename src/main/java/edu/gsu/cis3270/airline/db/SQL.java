@@ -35,4 +35,15 @@ public class SQL {
                     "SET c.password = SHA2(?, 256) " +
                     "WHERE c.username = ? " +
                     "AND u.security_answer = SHA2(LOWER(TRIM(?)), 256)";
+
+    // Searches flights using optional search criteria
+    public static final String SEARCH_FLIGHTS =
+            "SELECT flight_id, flight_number, from_city, to_city, " +
+                    "departure_time, arrival_time, capacity, price " +
+                    "FROM flights " +
+                    "WHERE (? = '' OR from_city LIKE CONCAT('%', ?, '%')) " +
+                    "AND (? = '' OR to_city LIKE CONCAT('%', ?, '%')) " +
+                    "AND (? IS NULL OR DATE(departure_time) = ?) " +
+                    "AND (? IS NULL OR TIME(departure_time) >= ?) " +
+                    "ORDER BY departure_time";
 }
