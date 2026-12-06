@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.gsu.cis3270.airline.ui.FlightSearchController"
+      spacing="15"
+      prefWidth="1000"
+      prefHeight="600">
+
+    <padding>
+        <Insets top="20" bottom="20"
+                left="20" right="20"/>
+    </padding>
+
+    <Label text="Search Flights"
+           style="-fx-font-size: 26px;
+                  -fx-font-weight: bold;"/>
+
+    <Label text="Enter search criteria or leave fields blank to view all flights."/>
+
+    <Separator/>
+
+    <GridPane hgap="15" vgap="10">
+
+        <Label text="From City:"
+               GridPane.rowIndex="0"/>
+
+        <TextField fx:id="fromCityField"
+                   promptText="Departure city"
+                   GridPane.columnIndex="1"
+                   GridPane.rowIndex="0"/>
+
+        <Label text="To City:"
+               GridPane.columnIndex="2"
+               GridPane.rowIndex="0"/>
+
+        <TextField fx:id="toCityField"
+                   promptText="Destination city"
+                   GridPane.columnIndex="3"
+                   GridPane.rowIndex="0"/>
+
+        <Label text="Departure Date:"
+               GridPane.rowIndex="1"/>
+
+        <DatePicker fx:id="departureDatePicker"
+                    editable="false"
+                    GridPane.columnIndex="1"
+                    GridPane.rowIndex="1"/>
+
+        <Label text="Earliest Departure Time:"
+               GridPane.columnIndex="2"
+               GridPane.rowIndex="1"/>
+
+        <TextField fx:id="departureTimeField"
+                   promptText="HH:mm"
+                   GridPane.columnIndex="3"
+                   GridPane.rowIndex="1"/>
+
+    </GridPane>
+
+    <HBox spacing="12">
+
+        <Button text="Search Flights"
+                onAction="#onSearchClick"
+                prefWidth="150"
+                prefHeight="35"
+                defaultButton="true"
+                style="-fx-background-color: #2563eb;
+                       -fx-text-fill: white;"/>
+
+        <Button text="Clear Search"
+                onAction="#onClearClick"
+                prefWidth="150"
+                prefHeight="35"/>
+
+    </HBox>
+
+    <Separator/>
+
+    <Label text="Flight Results"
+           style="-fx-font-size: 18px;
+                  -fx-font-weight: bold;"/>
+
+    <TableView fx:id="flightTable"
+               VBox.vgrow="ALWAYS">
+
+        <columns>
+
+            <TableColumn fx:id="numberColumn"
+                         text="Flight"
+                         prefWidth="85"/>
+
+            <TableColumn fx:id="fromColumn"
+                         text="From"
+                         prefWidth="120"/>
+
+            <TableColumn fx:id="toColumn"
+                         text="To"
+                         prefWidth="120"/>
+
+            <TableColumn fx:id="departureColumn"
+                         text="Departure"
+                         prefWidth="180"/>
+
+            <TableColumn fx:id="arrivalColumn"
+                         text="Arrival"
+                         prefWidth="180"/>
+
+            <TableColumn fx:id="capacityColumn"
+                         text="Capacity"
+                         prefWidth="90"/>
+
+            <TableColumn fx:id="priceColumn"
+                         text="Price ($)"
+                         prefWidth="100"/>
+
+        </columns>
+
+    </TableView>
+
+    <HBox spacing="12">
+
+        <Button text="Book Selected Flight"
+                onAction="#onBookClick"
+                prefWidth="180"
+                prefHeight="35"
+                style="-fx-background-color: #16a34a;
+                       -fx-text-fill: white;"/>
+
+    </HBox>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           minHeight="25"/>
+
+    <Separator/>
+
+    <HBox alignment="CENTER" spacing="15">
+
+        <Button text="Back to Dashboard"
+                onAction="#onBackClick"
+                prefWidth="160"/>
+
+        <Button text="Logout / Main Menu"
+                onAction="#onMainMenuClick"
+                prefWidth="160"/>
+
+    </HBox>
+
+</VBox>

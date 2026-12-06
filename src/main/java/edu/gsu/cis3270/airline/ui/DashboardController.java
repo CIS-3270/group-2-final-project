@@ -56,7 +56,7 @@ public class DashboardController {
         adminButton.setManaged(Session.isAdmin());
     }
 
-    // Flight search will be integrated by Member 2
+    // Opens the flight search screen
     @FXML
     private void onSearchClick() {
 
@@ -66,8 +66,17 @@ public class DashboardController {
             return;
         }
 
-        messageLabel.setText(
-                "Flight search is coming soon.");
+        try {
+
+            SceneManager.switchScene("flight-search.fxml");
+
+        } catch (Exception e) {
+
+            messageLabel.setText(
+                    "Unable to open flight search.");
+
+            e.printStackTrace();
+        }
     }
 
     // Reservation management will be integrated by Member 3
