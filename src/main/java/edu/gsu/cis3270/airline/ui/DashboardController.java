@@ -57,9 +57,12 @@ public class DashboardController {
     }
 
     // Opens the flight search screen
+    //
+    // Event handler for the dashboard's "Search Flights" button.
     @FXML
     private void onSearchClick() {
 
+        // Session validation: only logged-in users can open flight search
         if (!Session.isLoggedIn()) {
 
             messageLabel.setText("Please log in first.");
@@ -68,10 +71,13 @@ public class DashboardController {
 
         try {
 
+            // Load flight-search.fxml and display it in the same window
             SceneManager.switchScene("flight-search.fxml");
 
         } catch (Exception e) {
 
+            // Show a message instead of crashing if the screen can't load,
+            // and print the error details to the console for debugging
             messageLabel.setText(
                     "Unable to open flight search.");
 

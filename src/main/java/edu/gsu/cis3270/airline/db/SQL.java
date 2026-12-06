@@ -37,6 +37,16 @@ public class SQL {
                     "AND u.security_answer = SHA2(LOWER(TRIM(?)), 256)";
 
     // Searches flights using optional search criteria
+    //
+    // Each "?" is a placeholder filled in by FlightDB with a PreparedStatement
+    // (8 placeholders in total). Every filter uses the pattern
+    // "(<blank check> OR <real filter>)", so a filter the user left empty
+    // is skipped and every flight passes it:
+    //   - From/To city: if the text is '' skip it; otherwise LIKE '%text%'
+    //     matches partial names (e.g. "Atl" matches "Atlanta").
+    //   - Date: if NULL skip it; otherwise DATE(departure_time) must equal it.
+    //   - Time: if NULL skip it; otherwise the flight must depart at or after it.
+    // Results are sorted from earliest to latest departure.
     public static final String SEARCH_FLIGHTS =
             "SELECT flight_id, flight_number, from_city, to_city, " +
                     "departure_time, arrival_time, capacity, price " +

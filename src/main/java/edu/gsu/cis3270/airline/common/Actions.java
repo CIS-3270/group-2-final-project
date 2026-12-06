@@ -6,6 +6,7 @@ public class Actions {
     public static final String ACTION_REGISTER = "REGISTER";
     public static final String ACTION_GET_QUESTION = "GET_QUESTION";
     public static final String ACTION_RESET_PASSWORD = "RESET_PASSWORD";
+    // Tells BizLogic to run a flight search (set by FlightSearchController)
     public static final String ACTION_SEARCH_FLIGHTS = "SEARCH_FLIGHTS";
     public static final String ACTION_BOOK_FLIGHT = "BOOK_FLIGHT";
     public static final String ACTION_VIEW_RESERVATIONS = "VIEW_RESERVATIONS";

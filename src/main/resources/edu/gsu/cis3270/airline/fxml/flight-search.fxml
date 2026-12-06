@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!--
+    flight-search.fxml
+    Layout for the Search Flights screen.
+
+    FXML describes WHAT the screen looks like; FlightSearchController.java
+    describes what it DOES. They are linked in two ways:
+      - fx:id="name"         connects an element to the @FXML field with the same name
+      - onAction="#method"   runs that controller method when a button is clicked
+-->
+
+<!-- Imports tell FXML which JavaFX classes the tags below refer to -->
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<!--
+    Root container: a VBox stacks its children vertically, top to bottom.
+    fx:controller names the Java class that handles this screen.
+    spacing = 15 pixels between each child; preferred size is 1000 x 600.
+-->
 <VBox xmlns="http://javafx.com/javafx/17"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="edu.gsu.cis3270.airline.ui.FlightSearchController"
@@ -11,50 +27,77 @@
       prefWidth="1000"
       prefHeight="600">
 
+    <!-- 20 pixels of empty space around the edge of the window -->
     <padding>
         <Insets top="20" bottom="20"
                 left="20" right="20"/>
     </padding>
 
+    <!-- ===== Header ===== -->
+
+    <!-- Screen title -->
     <Label text="Search Flights"
            style="-fx-font-size: 26px;
                   -fx-font-weight: bold;"/>
 
+    <!-- Instructions for the user -->
     <Label text="Enter search criteria or leave fields blank to view all flights."/>
 
+    <!-- Horizontal divider line -->
     <Separator/>
 
+    <!--
+        ===== Search criteria =====
+        A GridPane places items in rows and columns (like a table).
+        Columns 0 and 2 hold labels; columns 1 and 3 hold the input fields.
+        hgap / vgap = space between columns / rows.
+    -->
     <GridPane hgap="15" vgap="10">
 
+        <!-- Row 0, column 0: label for the departure city -->
         <Label text="From City:"
                GridPane.rowIndex="0"/>
 
+        <!-- Row 0, column 1: departure city text box (fromCityField in the controller) -->
         <TextField fx:id="fromCityField"
                    promptText="Departure city"
                    GridPane.columnIndex="1"
                    GridPane.rowIndex="0"/>
 
+        <!-- Row 0, column 2: label for the destination city -->
         <Label text="To City:"
                GridPane.columnIndex="2"
                GridPane.rowIndex="0"/>
 
+        <!-- Row 0, column 3: destination city text box (toCityField) -->
         <TextField fx:id="toCityField"
                    promptText="Destination city"
                    GridPane.columnIndex="3"
                    GridPane.rowIndex="0"/>
 
+        <!-- Row 1, column 0: label for the date -->
         <Label text="Departure Date:"
                GridPane.rowIndex="1"/>
 
+        <!--
+            Row 1, column 1: calendar date picker (departureDatePicker).
+            editable="false" forces the user to pick from the calendar,
+            so an invalid typed date is impossible.
+        -->
         <DatePicker fx:id="departureDatePicker"
                     editable="false"
                     GridPane.columnIndex="1"
                     GridPane.rowIndex="1"/>
 
+        <!-- Row 1, column 2: label for the earliest time -->
         <Label text="Earliest Departure Time:"
                GridPane.columnIndex="2"
                GridPane.rowIndex="1"/>
 
+        <!--
+            Row 1, column 3: earliest departure time (departureTimeField).
+            The controller checks that the text is a valid HH:mm time.
+        -->
         <TextField fx:id="departureTimeField"
                    promptText="HH:mm"
                    GridPane.columnIndex="3"
@@ -62,8 +105,13 @@
 
     </GridPane>
 
+    <!-- ===== Search buttons (an HBox lines items up side by side) ===== -->
     <HBox spacing="12">
 
+        <!--
+            Runs onSearchClick() in the controller.
+            defaultButton="true" means pressing Enter also clicks this button.
+        -->
         <Button text="Search Flights"
                 onAction="#onSearchClick"
                 prefWidth="150"
@@ -72,6 +120,7 @@
                 style="-fx-background-color: #2563eb;
                        -fx-text-fill: white;"/>
 
+        <!-- Runs onClearClick(): empties the fields and shows all flights again -->
         <Button text="Clear Search"
                 onAction="#onClearClick"
                 prefWidth="150"
@@ -81,39 +130,59 @@
 
     <Separator/>
 
+    <!-- ===== Results ===== -->
+
     <Label text="Flight Results"
            style="-fx-font-size: 18px;
                   -fx-font-weight: bold;"/>
 
+    <!--
+        TableView shows one Flight object per row (flightTable in the controller).
+        VBox.vgrow="ALWAYS" lets the table stretch to fill any extra
+        vertical space in the window.
+    -->
     <TableView fx:id="flightTable"
                VBox.vgrow="ALWAYS">
 
+        <!--
+            Each TableColumn shows one piece of Flight data.
+            The controller's initialize() method tells each column which
+            Flight getter to use (for example priceColumn -> getPrice()).
+            text = column heading; prefWidth = column width in pixels.
+        -->
         <columns>
 
+            <!-- Flight number, e.g. DL123 -->
             <TableColumn fx:id="numberColumn"
                          text="Flight"
                          prefWidth="85"/>
 
+            <!-- Departure city -->
             <TableColumn fx:id="fromColumn"
                          text="From"
                          prefWidth="120"/>
 
+            <!-- Arrival city -->
             <TableColumn fx:id="toColumn"
                          text="To"
                          prefWidth="120"/>
 
+            <!-- Departure date and time -->
             <TableColumn fx:id="departureColumn"
                          text="Departure"
                          prefWidth="180"/>
 
+            <!-- Arrival date and time -->
             <TableColumn fx:id="arrivalColumn"
                          text="Arrival"
                          prefWidth="180"/>
 
+            <!-- Total seats on the flight -->
             <TableColumn fx:id="capacityColumn"
                          text="Capacity"
                          prefWidth="90"/>
 
+            <!-- Ticket price in dollars -->
             <TableColumn fx:id="priceColumn"
                          text="Price ($)"
                          prefWidth="100"/>
@@ -122,8 +191,10 @@
 
     </TableView>
 
+    <!-- ===== Booking ===== -->
     <HBox spacing="12">
 
+        <!-- Runs onBookClick(): books the flight selected in the table -->
         <Button text="Book Selected Flight"
                 onAction="#onBookClick"
                 prefWidth="180"
@@ -133,18 +204,26 @@
 
     </HBox>
 
+    <!--
+        Status message area (messageLabel). The controller shows results in
+        green and errors in red here. wrapText lets long messages wrap onto
+        a second line; minHeight keeps space reserved even when empty.
+    -->
     <Label fx:id="messageLabel"
            wrapText="true"
            minHeight="25"/>
 
     <Separator/>
 
+    <!-- ===== Navigation buttons, centered at the bottom ===== -->
     <HBox alignment="CENTER" spacing="15">
 
+        <!-- Runs onBackClick(): returns to the dashboard -->
         <Button text="Back to Dashboard"
                 onAction="#onBackClick"
                 prefWidth="160"/>
 
+        <!-- Runs onMainMenuClick(): logs out and returns to the main menu -->
         <Button text="Logout / Main Menu"
                 onAction="#onMainMenuClick"
                 prefWidth="160"/>

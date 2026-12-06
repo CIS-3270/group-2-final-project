@@ -2,7 +2,7 @@ package edu.gsu.cis3270.airline.bizlogic;
 
 import edu.gsu.cis3270.airline.common.*;
 import edu.gsu.cis3270.airline.db.DBUtil;
-import edu.gsu.cis3270.airline.db.FlightDB;
+import edu.gsu.cis3270.airline.db.FlightDB;   // runs the flight search query
 import edu.gsu.cis3270.airline.db.ReservationDB;
 
 import java.sql.SQLException;
@@ -44,6 +44,8 @@ public class BizLogic implements Processable {
 
         } else if (Actions.ACTION_SEARCH_FLIGHTS.equals(vo.getAction())) {
 
+            // Flight search: the VO received here is really a FlightSearchVO,
+            // so cast it back to reach the search fields (fromCity, flights, etc.)
             searchFlights((FlightSearchVO) vo);
 
         } else if (
@@ -186,18 +188,26 @@ public class BizLogic implements Processable {
     }
 
     // Searches for flights using the provided criteria
+    //
+    // "throws Exception": any problem is thrown to the Facade, which catches
+    // it and returns the message to the screen with operationResult = false.
     private void searchFlights(FlightSearchVO vo)
             throws Exception {
 
+        // Session validation on the server side: even if a screen skipped its
+        // own check, searching is still blocked for users who are not logged in
         if (!Session.isLoggedIn()) {
 
             throw new Exception("Please log in first.");
         }
 
+        // Ask FlightDB to query the database and store the results in the VO
         vo.setFlights(FlightDB.searchFlights(vo));
 
+        // The search ran successfully (even if it found nothing)
         vo.setOperationResult(true);
 
+        // Choose the message shown under the results table
         if (vo.getFlights().isEmpty()) {
 
             vo.setResponseMessage(
@@ -205,6 +215,7 @@ public class BizLogic implements Processable {
 
         } else {
 
+            // size() returns how many flights are in the list
             vo.setResponseMessage(
                     vo.getFlights().size()
                             + " flight(s) found.");
