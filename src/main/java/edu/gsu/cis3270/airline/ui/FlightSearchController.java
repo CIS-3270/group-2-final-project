@@ -2,6 +2,7 @@ package edu.gsu.cis3270.airline.ui;
 
 import edu.gsu.cis3270.airline.common.Actions;
 import edu.gsu.cis3270.airline.common.FlightSearchVO;
+import edu.gsu.cis3270.airline.common.ReservationVO;
 import edu.gsu.cis3270.airline.common.Session;
 import edu.gsu.cis3270.airline.common.VO;
 import edu.gsu.cis3270.airline.facade.Facade;
@@ -167,7 +168,7 @@ public class FlightSearchController {
         onSearchClick();
     }
 
-    // Placeholder for Member 3's booking functionality
+    // Books the selected flight
     @FXML
     private void onBookClick() {
 
@@ -177,10 +178,59 @@ public class FlightSearchController {
             return;
         }
 
-        messageLabel.setStyle("-fx-text-fill: black;");
+        Flight selectedFlight =
+                flightTable.getSelectionModel()
+                        .getSelectedItem();
 
-        messageLabel.setText(
-                "Flight booking is coming soon.");
+        if (selectedFlight == null) {
+
+            showError(
+                    "Please select a flight to book.");
+
+            return;
+        }
+
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle("Confirm Booking");
+
+        confirmation.setHeaderText(
+                "Book Flight "
+                        + selectedFlight.getFlightNumber());
+
+        confirmation.setContentText(
+                "Are you sure you want to book this flight?");
+
+        if (confirmation.showAndWait()
+                .orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+
+            return;
+        }
+
+        ReservationVO vo = new ReservationVO();
+
+        vo.setAction(Actions.ACTION_BOOK_FLIGHT);
+
+        vo.setFlightId(
+                selectedFlight.getFlightId());
+
+        VO result = Facade.getInstance().process(vo);
+
+        if (result.isOperationResult()) {
+
+            messageLabel.setStyle(
+                    "-fx-text-fill: green;");
+
+            messageLabel.setText(
+                    result.getResponseMessage());
+
+        } else {
+
+            showError(
+                    result.getResponseMessage());
+        }
     }
 
     // Returns to the dashboard

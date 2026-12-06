@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="edu.gsu.cis3270.airline.ui.ReservationsController"
+      spacing="15"
+      prefWidth="1100"
+      prefHeight="600">
+
+    <padding>
+        <Insets top="20"
+                bottom="20"
+                left="20"
+                right="20"/>
+    </padding>
+
+    <Label text="My Reservations"
+           style="-fx-font-size: 26px;
+                  -fx-font-weight: bold;"/>
+
+    <Label text="View and manage your booked flights."/>
+
+    <Separator/>
+
+    <HBox spacing="12">
+
+        <Button text="Refresh Reservations"
+                onAction="#onRefreshClick"
+                prefWidth="180"
+                prefHeight="35"
+                style="-fx-background-color: #2563eb;
+                       -fx-text-fill: white;"/>
+
+        <Button text="Search Flights"
+                onAction="#onSearchClick"
+                prefWidth="150"
+                prefHeight="35"/>
+
+    </HBox>
+
+    <TableView fx:id="reservationTable"
+               VBox.vgrow="ALWAYS">
+
+        <columns>
+
+            <TableColumn fx:id="reservationIdColumn"
+                         text="Reservation ID"
+                         prefWidth="100"/>
+
+            <TableColumn fx:id="flightNumberColumn"
+                         text="Flight"
+                         prefWidth="85"/>
+
+            <TableColumn fx:id="fromColumn"
+                         text="From"
+                         prefWidth="110"/>
+
+            <TableColumn fx:id="toColumn"
+                         text="To"
+                         prefWidth="110"/>
+
+            <TableColumn fx:id="departureColumn"
+                         text="Departure"
+                         prefWidth="170"/>
+
+            <TableColumn fx:id="arrivalColumn"
+                         text="Arrival"
+                         prefWidth="170"/>
+
+            <TableColumn fx:id="priceColumn"
+                         text="Price ($)"
+                         prefWidth="90"/>
+
+            <TableColumn fx:id="bookingDateColumn"
+                         text="Booking Date"
+                         prefWidth="180"/>
+
+        </columns>
+
+    </TableView>
+
+    <HBox spacing="12">
+
+        <Button text="Cancel Selected Reservation"
+                onAction="#onCancelClick"
+                prefWidth="230"
+                prefHeight="35"
+                style="-fx-background-color: #dc2626;
+                       -fx-text-fill: white;"/>
+
+    </HBox>
+
+    <Label fx:id="messageLabel"
+           wrapText="true"
+           minHeight="25"/>
+
+    <Separator/>
+
+    <HBox alignment="CENTER"
+          spacing="15">
+
+        <Button text="Back to Dashboard"
+                onAction="#onBackClick"
+                prefWidth="160"/>
+
+        <Button text="Logout / Main Menu"
+                onAction="#onMainMenuClick"
+                prefWidth="160"/>
+
+    </HBox>
+
+</VBox>

@@ -79,18 +79,30 @@ public class DashboardController {
         }
     }
 
-    // Reservation management will be integrated by Member 3
+    // Opens the current user's reservations screen
     @FXML
     private void onReservationsClick() {
 
         if (!Session.isLoggedIn()) {
 
-            messageLabel.setText("Please log in first.");
+            messageLabel.setText(
+                    "Please log in first.");
+
             return;
         }
 
-        messageLabel.setText(
-                "Reservation management is coming soon.");
+        try {
+
+            SceneManager.switchScene(
+                    "reservations.fxml");
+
+        } catch (Exception e) {
+
+            messageLabel.setText(
+                    "Unable to open reservations.");
+
+            e.printStackTrace();
+        }
     }
 
     // Administrator functionality will be integrated by Member 4
