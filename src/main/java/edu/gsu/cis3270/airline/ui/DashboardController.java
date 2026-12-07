@@ -57,12 +57,9 @@ public class DashboardController {
     }
 
     // Opens the flight search screen
-    //
-    // Event handler for the dashboard's "Search Flights" button.
     @FXML
     private void onSearchClick() {
 
-        // Session validation: only logged-in users can open flight search
         if (!Session.isLoggedIn()) {
 
             messageLabel.setText("Please log in first.");
@@ -71,13 +68,10 @@ public class DashboardController {
 
         try {
 
-            // Load flight-search.fxml and display it in the same window
             SceneManager.switchScene("flight-search.fxml");
 
         } catch (Exception e) {
 
-            // Show a message instead of crashing if the screen can't load,
-            // and print the error details to the console for debugging
             messageLabel.setText(
                     "Unable to open flight search.");
 
@@ -91,16 +85,13 @@ public class DashboardController {
 
         if (!Session.isLoggedIn()) {
 
-            messageLabel.setText(
-                    "Please log in first.");
-
+            messageLabel.setText("Please log in first.");
             return;
         }
 
         try {
 
-            SceneManager.switchScene(
-                    "reservations.fxml");
+            SceneManager.switchScene("reservations.fxml");
 
         } catch (Exception e) {
 
@@ -111,7 +102,7 @@ public class DashboardController {
         }
     }
 
-    // Administrator functionality will be integrated by Member 4
+    // Opens the administrator flight management screen
     @FXML
     private void onAdminClick() {
 
@@ -121,8 +112,17 @@ public class DashboardController {
             return;
         }
 
-        messageLabel.setText(
-                "Flight management is coming soon.");
+        try {
+
+            SceneManager.switchScene("admin-flights.fxml");
+
+        } catch (Exception e) {
+
+            messageLabel.setText(
+                    "Unable to open flight management.");
+
+            e.printStackTrace();
+        }
     }
 
     // Ends the session and returns to the main menu

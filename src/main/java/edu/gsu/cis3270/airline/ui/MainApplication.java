@@ -13,7 +13,7 @@ public class MainApplication extends Application {
         SceneManager.setStage(stage);
 
         stage.setTitle("Airline Reservation System");
-        stage.setResizable(false);
+        stage.setResizable(true);
 
         // Display the splash screen when the application starts
         SceneManager.switchScene("splash.fxml");
