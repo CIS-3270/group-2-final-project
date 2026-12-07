@@ -1,4 +1,7 @@
 package edu.gsu.cis3270.airline.bizlogic;
+import edu.gsu.cis3270.airline.common.AdminFlightVO;
+import edu.gsu.cis3270.airline.model.Flight;
+import edu.gsu.cis3270.airline.db.AdminFlightDB;
 
 import edu.gsu.cis3270.airline.common.*;
 import edu.gsu.cis3270.airline.db.DBUtil;
@@ -62,6 +65,21 @@ public class BizLogic implements Processable {
                 Actions.ACTION_CANCEL_RESERVATION.equals(vo.getAction())) {
 
             cancelReservation((ReservationVO) vo);
+
+        } else if (
+                Actions.ACTION_ADD_FLIGHT.equals(vo.getAction())) {
+
+            addFlight((AdminFlightVO) vo);
+
+        } else if (
+                Actions.ACTION_UPDATE_FLIGHT.equals(vo.getAction())) {
+
+            updateFlight((AdminFlightVO) vo);
+
+        } else if (
+                Actions.ACTION_DELETE_FLIGHT.equals(vo.getAction())) {
+
+            deleteFlight((AdminFlightVO) vo);
 
         } else {
 
@@ -315,4 +333,141 @@ public class BizLogic implements Processable {
         vo.setResponseMessage(
                 "Reservation cancelled successfully!");
     }
+
+
+    // Verifies administrator privileges
+    private void checkAdmin() throws Exception {
+        if (!Session.isAdmin()) {
+            throw new Exception(
+                    "Access denied. Administrator privileges required.");
+        }
+    }
+
+    // Validates flight information
+    private void validateFlight(Flight flight) throws Exception {
+
+        if (flight == null) {
+            throw new Exception("Flight information is required.");
+        }
+
+        if (flight.getFlightNumber() == null ||
+                flight.getFlightNumber().isBlank() ||
+                flight.getFromCity() == null ||
+                flight.getFromCity().isBlank() ||
+                flight.getToCity() == null ||
+                flight.getToCity().isBlank()) {
+
+            throw new Exception("Please complete all flight fields.");
+        }
+
+        if (flight.getFlightNumber().length() > 20) {
+            throw new Exception(
+                    "Flight number cannot exceed 20 characters.");
+        }
+
+        if (flight.getFromCity().length() > 100 ||
+                flight.getToCity().length() > 100) {
+
+            throw new Exception(
+                    "City names cannot exceed 100 characters.");
+        }
+
+        if (flight.getFromCity().trim().equalsIgnoreCase(
+                flight.getToCity().trim())) {
+
+            throw new Exception(
+                    "Departure and destination cities must be different.");
+        }
+
+        if (flight.getDepartureTime() == null ||
+                flight.getArrivalTime() == null) {
+
+            throw new Exception(
+                    "Departure and arrival times are required.");
+        }
+
+        if (!flight.getArrivalTime().isAfter(
+                flight.getDepartureTime())) {
+
+            throw new Exception("Arrival must be after departure.");
+        }
+
+        if (flight.getCapacity() <= 0) {
+            throw new Exception("Capacity must be greater than zero.");
+        }
+
+        if (!Double.isFinite(flight.getPrice()) ||
+                flight.getPrice() < 0 ||
+                flight.getPrice() > 99999999.99) {
+
+            throw new Exception("Please enter a valid flight price.");
+        }
+    }
+
+    // Adds a new flight
+    private void addFlight(AdminFlightVO vo) throws Exception {
+
+        checkAdmin();
+        validateFlight(vo.getFlight());
+
+        try {
+            AdminFlightDB.addFlight(vo.getFlight());
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) {
+                throw new Exception(
+                        "A flight with that number already exists.");
+            }
+            throw e;
+        }
+
+        vo.setOperationResult(true);
+        vo.setResponseMessage("Flight added successfully!");
+    }
+
+    // Updates an existing flight
+    private void updateFlight(AdminFlightVO vo) throws Exception {
+
+        checkAdmin();
+
+        if (vo.getFlightId() <= 0) {
+            throw new Exception("Please select a valid flight.");
+        }
+
+        validateFlight(vo.getFlight());
+
+        try {
+            AdminFlightDB.updateFlight(
+                    vo.getFlightId(), vo.getFlight());
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) {
+                throw new Exception(
+                        "A flight with that number already exists.");
+            }
+            throw e;
+        }
+
+        vo.setOperationResult(true);
+        vo.setResponseMessage("Flight updated successfully!");
+    }
+
+    // Deletes an existing flight
+    private void deleteFlight(AdminFlightVO vo) throws Exception {
+
+        checkAdmin();
+
+        if (vo.getFlightId() <= 0) {
+            throw new Exception("Please select a valid flight.");
+        }
+
+        boolean deleted =
+                AdminFlightDB.deleteFlight(vo.getFlightId());
+
+        if (!deleted) {
+            throw new Exception("Flight not found.");
+        }
+
+        vo.setOperationResult(true);
+        vo.setResponseMessage("Flight deleted successfully!");
+    }
+
 }

@@ -108,4 +108,28 @@ public class SQL {
     public static final String DELETE_RESERVATION =
             "DELETE FROM reservations " +
             "WHERE reservation_id = ? AND user_id = ?";
+
+    // Adds a new flight
+    public static final String INSERT_FLIGHT =
+        "INSERT INTO flights " +
+        "(flight_number, from_city, to_city, " +
+        "departure_time, arrival_time, capacity, price) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+    // Updates an existing flight
+    public static final String UPDATE_FLIGHT =
+        "UPDATE flights SET " +
+        "flight_number = ?, " +
+        "from_city = ?, " +
+        "to_city = ?, " +
+        "departure_time = ?, " +
+        "arrival_time = ?, " +
+        "capacity = ?, " +
+        "price = ? " +
+        "WHERE flight_id = ?";
+
+    // Deletes an existing flight
+    public static final String DELETE_FLIGHT =
+        "DELETE FROM flights WHERE flight_id = ?";
+
 }

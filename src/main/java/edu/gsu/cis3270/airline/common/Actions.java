@@ -12,4 +12,9 @@ public class Actions {
     public static final String ACTION_VIEW_RESERVATIONS = "VIEW_RESERVATIONS";
     public static final String ACTION_CANCEL_RESERVATION = "CANCEL_RESERVATION";
 
+
+    public static final String ACTION_ADD_FLIGHT = "ADD_FLIGHT";
+    public static final String ACTION_UPDATE_FLIGHT = "UPDATE_FLIGHT";
+    public static final String ACTION_DELETE_FLIGHT = "DELETE_FLIGHT";
+
 }
