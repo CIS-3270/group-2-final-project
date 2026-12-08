@@ -54,16 +54,19 @@ public class BizLogic implements Processable {
         } else if (
                 Actions.ACTION_BOOK_FLIGHT.equals(vo.getAction())) {
 
+            // Book flight: downcast VO to ReservationVO to access flightId
             bookFlight((ReservationVO) vo);
 
         } else if (
                 Actions.ACTION_VIEW_RESERVATIONS.equals(vo.getAction())) {
 
+            // View reservations: downcast VO to ReservationVO to store the fetched list
             viewReservations((ReservationVO) vo);
 
         } else if (
                 Actions.ACTION_CANCEL_RESERVATION.equals(vo.getAction())) {
 
+            // Cancel reservation: downcast VO to ReservationVO to access reservationId
             cancelReservation((ReservationVO) vo);
 
         } else if (
@@ -240,52 +243,61 @@ public class BizLogic implements Processable {
         }
     }
 
-    // Validates and creates a flight reservation
+    // Validates the session and flight ID, then books the flight in Azure MySQL (Member 3)
     private void bookFlight(ReservationVO vo)
             throws Exception {
 
+        // Backend authentication check (never rely on GUI checks alone)
         if (!Session.isLoggedIn()) {
 
             throw new Exception(
                     "Please log in first.");
         }
 
+        // Reject invalid or unselected flight IDs before hitting the database
         if (vo.getFlightId() <= 0) {
 
             throw new Exception(
                     "Please select a valid flight.");
         }
 
+        // Always read userId from Session rather than trusting a GUI-supplied user ID
         int userId =
                 Session.getCurrentUser().getUserId();
 
+        // Delegates transactional locking and booking-restriction checks to ReservationDB
         ReservationDB.bookFlight(
                 userId, vo.getFlightId());
 
+        // Mark request succeeded and set user-facing confirmation message
         vo.setOperationResult(true);
 
         vo.setResponseMessage(
                 "Flight booked successfully!");
     }
 
-    // Retrieves reservations belonging to the current user
+    // Retrieves all reservations belonging to the currently logged-in user (Member 3)
     private void viewReservations(ReservationVO vo)
             throws Exception {
 
+        // Backend authentication check
         if (!Session.isLoggedIn()) {
 
             throw new Exception(
                     "Please log in first.");
         }
 
+        // Pull userId strictly from Session so a user can only view their own bookings
         int userId =
                 Session.getCurrentUser().getUserId();
 
+        // Load the user's reservations from Azure MySQL and store them in the VO
         vo.setReservations(
                 ReservationDB.getReservations(userId));
 
         vo.setOperationResult(true);
 
+        // Provide a clear message whether the user has 0 bookings or 1+ bookings
         if (vo.getReservations().isEmpty()) {
 
             vo.setResponseMessage(
@@ -299,29 +311,34 @@ public class BizLogic implements Processable {
         }
     }
 
-    // Cancels a reservation belonging to the current user
+    // Cancels a reservation ONLY if it belongs to the currently logged-in user (Member 3)
     private void cancelReservation(ReservationVO vo)
             throws Exception {
 
+        // Backend authentication check
         if (!Session.isLoggedIn()) {
 
             throw new Exception(
                     "Please log in first.");
         }
 
+        // Reject invalid or unselected reservation IDs
         if (vo.getReservationId() <= 0) {
 
             throw new Exception(
                     "Please select a valid reservation.");
         }
 
+        // Always use the authenticated Session userId to enforce reservation ownership
         int userId =
                 Session.getCurrentUser().getUserId();
 
+        // ReservationDB deletes only WHERE reservation_id = ? AND user_id = ?
         boolean cancelled =
                 ReservationDB.cancelReservation(
                         vo.getReservationId(), userId);
 
+        // If 0 rows were deleted, the reservation either does not exist or belongs to another user
         if (!cancelled) {
 
             throw new Exception(

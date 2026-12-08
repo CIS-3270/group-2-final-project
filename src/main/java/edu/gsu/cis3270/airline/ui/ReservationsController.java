@@ -14,11 +14,16 @@ import javafx.scene.control.*;
 
 import java.time.LocalDateTime;
 
+// JavaFX controller for reservations.fxml ("My Reservations" screen).
+// Handles displaying the logged-in user's booked flights in a TableView,
+// refreshing reservations, cancelling a selected reservation, and screen navigation.
 public class ReservationsController {
 
+    // TableView displaying one Reservation object per row (injected from reservations.fxml)
     @FXML
     private TableView<Reservation> reservationTable;
 
+    // Each TableColumn's fx:id matches its declaration in reservations.fxml
     @FXML
     private TableColumn<Reservation, Integer>
             reservationIdColumn;
@@ -51,13 +56,18 @@ public class ReservationsController {
     private TableColumn<Reservation, LocalDateTime>
             bookingDateColumn;
 
+    // Status label used to display green success messages or red error messages
     @FXML
     private Label messageLabel;
 
-    // Configures the reservation results table
+    // Automatically called by JavaFX right after reservations.fxml is loaded.
+    // Binds each table column to the corresponding Reservation / Flight getter and loads data.
     @FXML
     private void initialize() {
 
+        // ReadOnlyObjectWrapper / ReadOnlyStringWrapper adapt plain Java getters
+        // into JavaFX observable values so TableView can render each cell.
+        // Flight columns read through the HAS-A association: reservation.getFlight().get...()
         reservationIdColumn.setCellValueFactory(
                 data -> new ReadOnlyObjectWrapper<>(
                         data.getValue().getReservationId()));
@@ -96,30 +106,37 @@ public class ReservationsController {
                 data -> new ReadOnlyObjectWrapper<>(
                         data.getValue().getBookingDate()));
 
+        // Fetch and display the logged-in user's reservations immediately on screen open
         loadReservations();
     }
 
-    // Retrieves reservations from the backend
+    // Retrieves reservations from the backend and populates the TableView.
+    // Flow: ReservationsController -> ReservationVO -> Facade -> BizLogic -> ReservationDB -> Azure MySQL
     private void loadReservations() {
 
+        // Clear any previous rows so refreshing never duplicates table entries
         reservationTable.getItems().clear();
 
+        // Ensure a user is logged in before requesting reservations
         if (!Session.isLoggedIn()) {
 
             showError("Please log in first.");
             return;
         }
 
+        // Build a ReservationVO requesting VIEW_RESERVATIONS (userId is read from Session in BizLogic)
         ReservationVO vo = new ReservationVO();
 
         vo.setAction(
                 Actions.ACTION_VIEW_RESERVATIONS);
 
+        // Process the request through the Facade singleton
         VO result =
                 Facade.getInstance().process(vo);
 
         if (result.isOperationResult()) {
 
+            // Populate the TableView with the ArrayList<Reservation> returned inside vo
             reservationTable.getItems().addAll(
                     vo.getReservations());
 
@@ -136,27 +153,30 @@ public class ReservationsController {
         }
     }
 
-    // Reloads the current user's reservations
+    // Event handler for the "Refresh Reservations" button — reloads live data from Azure MySQL
     @FXML
     private void onRefreshClick() {
 
         loadReservations();
     }
 
-    // Cancels the selected reservation
+    // Event handler for the "Cancel Selected Reservation" button
     @FXML
     private void onCancelClick() {
 
+        // Verify the user is still logged in
         if (!Session.isLoggedIn()) {
 
             showError("Please log in first.");
             return;
         }
 
+        // Retrieve whichever Reservation row is currently highlighted in the table
         Reservation selectedReservation =
                 reservationTable.getSelectionModel()
                         .getSelectedItem();
 
+        // Guard against clicking Cancel when no row is selected
         if (selectedReservation == null) {
 
             showError(
@@ -165,6 +185,7 @@ public class ReservationsController {
             return;
         }
 
+        // Display a confirmation dialog to prevent accidental cancellations
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION);
 
@@ -177,6 +198,7 @@ public class ReservationsController {
         confirmation.setContentText(
                 "Are you sure you want to cancel this reservation?");
 
+        // Abort if the user clicks Cancel or closes the dialog
         if (confirmation.showAndWait()
                 .orElse(ButtonType.CANCEL)
                 != ButtonType.OK) {
@@ -184,6 +206,7 @@ public class ReservationsController {
             return;
         }
 
+        // Pack the cancellation request with the selected reservation's ID
         ReservationVO vo = new ReservationVO();
 
         vo.setAction(
@@ -192,11 +215,13 @@ public class ReservationsController {
         vo.setReservationId(
                 selectedReservation.getReservationId());
 
+        // Backend verifies session ownership (WHERE reservation_id = ? AND user_id = ?) before deleting
         VO result =
                 Facade.getInstance().process(vo);
 
         if (result.isOperationResult()) {
 
+            // Reload the table so the cancelled row immediately disappears, then show confirmation text
             loadReservations();
 
             messageLabel.setStyle(
@@ -212,7 +237,7 @@ public class ReservationsController {
         }
     }
 
-    // Opens the flight search screen
+    // Event handler for the "Search Flights" button — switches to Member 2's flight search screen
     @FXML
     private void onSearchClick() {
 
@@ -234,7 +259,7 @@ public class ReservationsController {
         }
     }
 
-    // Returns to the dashboard
+    // Event handler for the "Back to Dashboard" button — returns to the user dashboard
     @FXML
     private void onBackClick() {
 
@@ -250,10 +275,11 @@ public class ReservationsController {
         }
     }
 
-    // Clears the session and returns to the main menu
+    // Event handler for "Logout / Main Menu" — clears session and table data before leaving
     @FXML
     private void onMainMenuClick() {
 
+        // End the authenticated user session and clear table rows so the next user sees a clean state
         Session.logout();
 
         reservationTable.getItems().clear();
@@ -270,7 +296,7 @@ public class ReservationsController {
         }
     }
 
-    // Displays an error message
+    // Helper method to display an error message in red text on messageLabel
     private void showError(String message) {
 
         messageLabel.setStyle(

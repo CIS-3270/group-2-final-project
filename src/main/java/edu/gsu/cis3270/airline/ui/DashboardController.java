@@ -79,10 +79,12 @@ public class DashboardController {
         }
     }
 
-    // Opens the current user's reservations screen
+    // Opens the current user's reservations screen (Member 3)
+    // Event handler for the "My Reservations" button in dashboard.fxml.
     @FXML
     private void onReservationsClick() {
 
+        // Ensure an authenticated session exists before switching scenes
         if (!Session.isLoggedIn()) {
 
             messageLabel.setText("Please log in first.");
@@ -91,10 +93,12 @@ public class DashboardController {
 
         try {
 
+            // Load reservations.fxml and automatically run ReservationsController.initialize()
             SceneManager.switchScene("reservations.fxml");
 
         } catch (Exception e) {
 
+            // Show a friendly error message instead of crashing if the FXML fails to load
             messageLabel.setText(
                     "Unable to open reservations.");
 

@@ -8,8 +8,11 @@ public class Actions {
     public static final String ACTION_RESET_PASSWORD = "RESET_PASSWORD";
     // Tells BizLogic to run a flight search (set by FlightSearchController)
     public static final String ACTION_SEARCH_FLIGHTS = "SEARCH_FLIGHTS";
+    // Tells BizLogic to book a selected flight (set by FlightSearchController)
     public static final String ACTION_BOOK_FLIGHT = "BOOK_FLIGHT";
+    // Tells BizLogic to load the logged-in user's reservations (set by ReservationsController)
     public static final String ACTION_VIEW_RESERVATIONS = "VIEW_RESERVATIONS";
+    // Tells BizLogic to cancel a selected reservation (set by ReservationsController)
     public static final String ACTION_CANCEL_RESERVATION = "CANCEL_RESERVATION";
 
 

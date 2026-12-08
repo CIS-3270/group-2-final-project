@@ -57,24 +57,29 @@ public class SQL {
                     "AND (? IS NULL OR TIME(departure_time) >= ?) " +
                     "ORDER BY departure_time";
 
-    // Locks the user's record during booking
+    // Locks the user's record during booking using FOR UPDATE so simultaneous
+    // booking requests by the same user execute one at a time (prevents race conditions)
     public static final String LOCK_USER =
             "SELECT user_id FROM users " +
             "WHERE user_id = ? FOR UPDATE";
 
-    // Retrieves and locks the requested flight
+    // Retrieves the flight's schedule and capacity while locking the flight row (FOR UPDATE)
+    // so two customers booking the last seat at the same instant cannot overbook the flight
     public static final String SELECT_FLIGHT_FOR_BOOKING =
             "SELECT flight_id, departure_time, " +
             "arrival_time, capacity " +
             "FROM flights " +
             "WHERE flight_id = ? FOR UPDATE";
 
-    // Checks whether a customer already booked this flight
+    // Checks whether a customer already booked this flight (prevents duplicate bookings;
+    // uses ? placeholders with PreparedStatement to prevent SQL injection)
     public static final String CHECK_DUPLICATE_BOOKING =
             "SELECT reservation_id FROM reservations " +
             "WHERE user_id = ? AND flight_id = ?";
 
-    // Checks whether the customer has overlapping flights
+    // Checks whether the customer has any existing booked flight whose time window overlaps
+    // the new flight: two intervals overlap iff existing_departure < new_arrival AND
+    // existing_arrival > new_departure (back-to-back flights touching at the exact boundary are allowed)
     public static final String CHECK_FLIGHT_CONFLICT =
             "SELECT r.reservation_id " +
             "FROM reservations r " +
@@ -83,17 +88,19 @@ public class SQL {
             "AND f.departure_time < ? " +
             "AND f.arrival_time > ?";
 
-    // Counts the number of reservations for a flight
+    // Counts how many passengers currently hold reservations on this flight
+    // so ReservationDB can verify passenger_count < capacity before inserting
     public static final String COUNT_PASSENGERS =
             "SELECT COUNT(*) AS passenger_count " +
             "FROM reservations WHERE flight_id = ?";
 
-    // Creates a new reservation
+    // Creates a new reservation row (MySQL auto-generates reservation_id and defaults booking_date)
     public static final String INSERT_RESERVATION =
             "INSERT INTO reservations (user_id, flight_id) " +
             "VALUES (?, ?)";
 
-    // Retrieves reservations belonging to one user
+    // Retrieves all reservations belonging to one user by joining reservations (r) with flights (f)
+    // so both Reservation and Flight model objects can be reconstructed, sorted by departure time
     public static final String SELECT_RESERVATIONS =
             "SELECT r.reservation_id, r.user_id, " +
             "r.booking_date, f.flight_id, f.flight_number, " +
@@ -104,7 +111,8 @@ public class SQL {
             "WHERE r.user_id = ? " +
             "ORDER BY f.departure_time";
 
-    // Deletes a reservation belonging to the logged-in user
+    // Deletes a reservation ONLY if both reservation_id AND user_id match,
+    // enforcing session-based ownership so no user can cancel someone else's reservation
     public static final String DELETE_RESERVATION =
             "DELETE FROM reservations " +
             "WHERE reservation_id = ? AND user_id = ?";

@@ -220,20 +220,25 @@ public class FlightSearchController {
         onSearchClick();
     }
 
-    // Books the selected flight
+    // Books the selected flight (Member 3)
+    // Event handler for the "Book Selected Flight" button in flight-search.fxml.
+    // Flow: FlightSearchController -> ReservationVO -> Facade -> BizLogic -> ReservationDB -> Azure MySQL
     @FXML
     private void onBookClick() {
 
+        // Verify a user session exists before attempting to book
         if (!Session.isLoggedIn()) {
 
             showError("Please log in first.");
             return;
         }
 
+        // Read the Flight row currently highlighted in the search results TableView
         Flight selectedFlight =
                 flightTable.getSelectionModel()
                         .getSelectedItem();
 
+        // Guard against clicking Book when no flight row is selected
         if (selectedFlight == null) {
 
             showError(
@@ -242,6 +247,7 @@ public class FlightSearchController {
             return;
         }
 
+        // Show a JavaFX confirmation dialog so the customer cannot book accidentally
         Alert confirmation = new Alert(
                 Alert.AlertType.CONFIRMATION);
 
@@ -254,6 +260,7 @@ public class FlightSearchController {
         confirmation.setContentText(
                 "Are you sure you want to book this flight?");
 
+        // Stop if the user clicks Cancel or closes the dialog (anything other than OK)
         if (confirmation.showAndWait()
                 .orElse(ButtonType.CANCEL)
                 != ButtonType.OK) {
@@ -261,6 +268,7 @@ public class FlightSearchController {
             return;
         }
 
+        // Pack the booking request into a ReservationVO (userId comes from Session on the backend)
         ReservationVO vo = new ReservationVO();
 
         vo.setAction(Actions.ACTION_BOOK_FLIGHT);
@@ -268,8 +276,10 @@ public class FlightSearchController {
         vo.setFlightId(
                 selectedFlight.getFlightId());
 
+        // Send the request through the Facade singleton (polymorphically as a VO)
         VO result = Facade.getInstance().process(vo);
 
+        // Display green feedback on success or red error feedback if any booking rule failed
         if (result.isOperationResult()) {
 
             messageLabel.setStyle(
